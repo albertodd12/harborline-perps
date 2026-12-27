@@ -24,9 +24,11 @@ const TICK_SEC = Math.max(60, Number(process.env.TICK_SEC) || 300);
 const RACE_END = Date.parse('2027-01-02T23:48:00Z');
 
 const COINS = [
-  { coin: 'BTC', symbol: 'BTC-PERP.HYPERLIQUID', cap: 0.40, qtyDp: 6 },
-  { coin: 'ETH', symbol: 'ETH-PERP.HYPERLIQUID', cap: 0.30, qtyDp: 5 },
-  { coin: 'SOL', symbol: 'SOL-PERP.HYPERLIQUID', cap: 0.22, qtyDp: 3 },
+  // qtyDp = venue qty increment decimals (BTC 0.00001, ETH 0.0001, SOL 0.01);
+  // finer quantities are refused with qty_increment.
+  { coin: 'BTC', symbol: 'BTC-PERP.HYPERLIQUID', cap: 0.40, qtyDp: 5 },
+  { coin: 'ETH', symbol: 'ETH-PERP.HYPERLIQUID', cap: 0.30, qtyDp: 4 },
+  { coin: 'SOL', symbol: 'SOL-PERP.HYPERLIQUID', cap: 0.22, qtyDp: 2 },
 ];
 const GROSS = 0.55;          // target gross notional / equity before vol scaling
 const NEUTRAL_SHARE = 0.75;  // relative-momentum sleeve; rest is directional trend
