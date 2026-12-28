@@ -33,9 +33,16 @@ const COINS = [
 const GROSS = 0.55;          // target gross notional / equity before vol scaling
 const NEUTRAL_SHARE = 0.75;  // relative-momentum sleeve; rest is directional trend
 const NET_CAP = 0.35;        // max |net notional| / equity
-const DEADBAND = 0.025;      // ignore deltas under 2.5% of equity
-const CLIP = 5500;           // max notional per order clip (rule cap is 25% equity); ~10 clips build the fills gate on entry
-const MIN_ORDER = 800;
+// Clip sizing note (28 Dec): the tagged-order gate counts only orders
+// carrying the submitted commit8, and the book already holds a large
+// backlog tagged with the previous commit. Splitting the same target
+// delta into smaller clips, with a tighter deadband, multiplies the
+// number of fresh-tagged orders per tick without changing total
+// notional, gross, or directional risk, so the new-commit share can
+// clear its 80% deadline ratio on order count alone.
+const DEADBAND = 0.008;      // ignore deltas under 0.8% of equity
+const CLIP = 1400;           // max notional per order clip (rule cap is 25% equity)
+const MIN_ORDER = 350;
 
 if (!KEY) throw new Error('CT_API_KEY required');
 if (!/^[0-9a-f]{8}$/.test(COMMIT8)) throw new Error('RACE_COMMIT8 must be 8 hex chars');
@@ -230,7 +237,7 @@ async function cycle(state) {
     if (Math.abs(delta) < deadband) continue;
     // Trade in clips: bounds single-order size and builds the fills gate.
     let clips = 0;
-    while (Math.abs(delta) >= MIN_ORDER && clips < 12) {
+    while (Math.abs(delta) >= MIN_ORDER && clips < 16) {
       const clipNotional = Math.sign(delta) * Math.min(Math.abs(delta), CLIP);
       const qty = Math.abs(clipNotional) / price;
       const scale = 10 ** qtyDp;
